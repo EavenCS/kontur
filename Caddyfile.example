@@ -1,0 +1,12 @@
+buchhaltung.example.org {
+    @import path /api/import/*
+    @rest not path /api/import/*
+    request_body @import {
+        max_size 136MB
+    }
+    request_body @rest {
+        max_size 14MB
+    }
+    reverse_proxy 127.0.0.1:3000
+    header Strict-Transport-Security "max-age=31536000"
+}

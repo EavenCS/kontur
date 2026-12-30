@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id       Int    @id @default(1)
+  username String @unique
+  password String
+  created  String
+}
+
+model Session {
+  token   String @id
+  expires String
+}
+
+model Settings {
+  id      Int     @id @default(1)
+  data    String
+  version Int     @default(1)
+  demo    Boolean @default(false)
+}
+
+model Customer {
+  id        String     @id @default(cuid())
+  number    Int        @unique
+  name      String
+  contact   String
+  address   String
+  email     String
+  phone     String
+  vatId     String
+  notes     String
+  archived  Boolean    @default(false)
+  created   String
+  version   Int        @default(1)
+  documents Document[]
+}
+
+model Product {
+  id          String  @id @default(cuid())
+  name        String
+  description String
+  unit        String
+  price       BigInt
+  tax         Int
+  archived    Boolean @default(false)
+  version     Int     @default(1)
+}
+
+model Document {
+  id           String        @id @default(cuid())
+  kind         String
+  customerId   String
+  customer     Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  number       String?       @unique
+  date         String
+  due          String
+  service      String
+  intro        String
+  closing      String
+  items        String
+  small        Boolean
+  net          BigInt
+  gross        BigInt
+  snapshot     String
+  pdf          String?
+  finalized    String?
+  created      String
+  sourceId     String?       @unique
+  source       Document?     @relation("Conversion", fields: [sourceId], references: [id])
+  invoice      Document?     @relation("Conversion")
+  version      Int           @default(1)
+  cancellation Cancellation?
+  entries      Entry[]
+
+  @@index([customerId, date])
+}
+
+model Cancellation {
+  id         String   @id @default(cuid())
+  documentId String   @unique
+  document   Document @relation(fields: [documentId], references: [id])
+  date       String
+  reason     String
+  pdf        String
+}
+
+model Entry {
+  id          String    @id @default(cuid())
+  kind        String
+  date        String
+  description String
+  category    String
+  partner     String
+  amount      BigInt
+  vat         BigInt
+  tax         Int?
+  documentId  String?
+  document    Document? @relation(fields: [documentId], references: [id])
+  receiptId   String?   @unique
+  receipt     Receipt?  @relation(fields: [receiptId], references: [id])
+  created     String
+  version     Int       @default(1)
+
+  @@index([documentId])
+  @@index([date])
+}
+
+model Receipt {
+  id       String @id @default(cuid())
+  name     String
+  mime     String
+  size     Int
+  hash     String @unique
+  category String
+  created  String
+  entry    Entry?
+}
+
+model Audit {
+  id      Int    @id @default(autoincrement())
+  at      String
+  actor   String
+  action  String
+  ref     String
+  details String
+
+  @@index([ref])
+}
