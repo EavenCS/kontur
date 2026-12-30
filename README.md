@@ -10,7 +10,7 @@ Lokale Buchhaltung für Selbstständige und kleine Unternehmen in Deutschland. S
 
 - **Angebote und Rechnungen** mit Kundenstamm, Positionen, Rabatten, Nummernkreisen, Logo und Zahlungsdaten in der PDF-Fußzeile. Ein Angebot lässt sich einmal in einen verknüpften Rechnungsentwurf umwandeln.
 - **Einnahmen und Ausgaben** nach Zahlungsdatum erfassen, Teilzahlungen zuordnen und offene Rechnungen verfolgen. Ein falscher Beleg lässt sich austauschen. Das bisherige Original bleibt im Archiv.
-- **Kleinunternehmerregelung** in den Dokumenteinstellungen prüfen. Der Modus für § 19 UStG ist bei neuen Betrieben voreingestellt.
+- **Besteuerung** bei der Einrichtung und unter **Einstellungen → Unternehmen** wählen. Die Kleinunternehmerregelung nach § 19 UStG ist bei neuen Betrieben vorausgewählt. Bei Regelbesteuerung kannst du pro Position einen Steuersatz wählen.
 - **[BWA und Anlage EÜR](FINANZEN.md)** als PDF und CSV ausgeben. Die BWA beruht auf Zahlungen. Für 2026 gibt es einen EÜR-Entwurf auf dem BMF-Vordruck für einfache Fälle im Kleinunternehmermodus. Kontur sendet keine Daten an ELSTER. Die Zuordnungen erfordern eine fachliche Prüfung.
 - **Umzug und Sicherung** mit Importvorschau, Prüfung auf vorhandene Einträge und lokalen Backups inklusive Dokumenten.
 
@@ -74,9 +74,13 @@ docker compose ps
 ## Erster Start
 
 1. Gib den Unternehmensnamen, einen Benutzernamen und ein Passwort mit mindestens zwölf Zeichen ein. Wähle **Zugang einrichten**. Es gibt kein voreingestelltes Passwort. Lass **Mit Beispieldaten starten** bei einem echten Betrieb ausgeschaltet, falls die Option erscheint. Diese Daten bleiben in der Datenbank.
-2. Prüfe unter **Einstellungen → Unternehmen** Anschrift, steuerliche Kennung und Bankverbindung. Kontrolliere unter **Dokumente** den Steuermodus und die nächste freie Rechnungsnummer.
+2. Folge der Ersteinrichtung für **Unternehmen**, **Steuern** und **Bankverbindung**. Prüfe die nächste freie Rechnungsnummer. Du kannst Angaben nachholen und den Assistenten jederzeit unter **Einstellungen → Unternehmen → Einrichtung öffnen** erneut starten. Für bestehende Konten und die Demo startet er nicht automatisch.
 3. Erstelle unter **Einstellungen → Datensicherung** ein Backup und bewahre die heruntergeladene `.kontur`-Datei auf einem getrennten, verschlüsselten Datenträger auf. Sie enthält vertrauliche Daten.
 4. Übernimm deine bisherigen Unterlagen oder erstelle deinen ersten Entwurf. Vergleiche nach einem Import offene Beträge und Zahlungen und prüfe den Nummernkreis erneut.
+
+### Bankdaten in der Rechnungsfußzeile
+
+Unter **Einstellungen → Unternehmen → Bankverbindung** gibt es einzelne Felder für Kontoinhaber, Bank, IBAN und BIC sowie einen optionalen Zahlungshinweis. Prüfe die [Vorschau](FINANZEN.md#überweisungsdaten), aktiviere die Anzeige in der Fußzeile und speichere. Du kannst die Bankdaten ausblenden, ohne sie zu löschen. Bereits festgeschriebene Rechnungen bleiben unverändert.
 
 ## Vorhandene Buchhaltung übernehmen
 

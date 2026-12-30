@@ -16,10 +16,11 @@ import {
   noteSmall,
 } from './model'
 import { readFile } from './storage'
+import { bankLines } from './company'
 
 const ink = '#1c253b',
   muted = '#505d73'
-export function paper(c: Config, title: string, transfer = '') {
+export function paper(c: Config, title: string, transfer = '', note = '') {
   const p = new PDFDocument({
     size: 'A4',
     margin: 0,
@@ -92,8 +93,11 @@ export function paper(c: Config, title: string, transfer = '') {
     p.rect(48, top, 499, 0.7).fill(color)
   }
   // Reserve the same space on every invoice page. Very long legacy notes stay in the body.
-  const paymentLines = transfer.trim() ? lines(transfer.trim(), 239, 8.5) : []
-  const inFooter = paymentLines.length > 0 && paymentLines.length <= 12
+  const accountLines = transfer ? lines(transfer, 239, 8.5) : []
+  const noteLines = note ? lines(note, 239, 8.5) : []
+  const overflow = accountLines.length + noteLines.length > 12
+  const paymentLines = overflow ? accountLines : [...accountLines, ...noteLines]
+  const inFooter = paymentLines.length > 0
   const contactLines = inFooter
     ? [
         ...lines(c.company, 234, 8.5, true),
@@ -103,7 +107,7 @@ export function paper(c: Config, title: string, transfer = '') {
           [
             c.taxNo && 'Steuernr. ' + c.taxNo,
             c.vatId && 'USt-IdNr. ' + c.vatId,
-            c.kuId && 'KU-IdNr. ' + c.kuId,
+            c.small && c.kuId && 'KU-IdNr. ' + c.kuId,
           ]
             .filter(Boolean)
             .join('   ·   '),
@@ -151,7 +155,7 @@ export function paper(c: Config, title: string, transfer = '') {
         [
           c.taxNo && 'Steuernr. ' + c.taxNo,
           c.vatId && 'USt-IdNr. ' + c.vatId,
-          c.kuId && 'KU-IdNr. ' + c.kuId,
+          c.small && c.kuId && 'KU-IdNr. ' + c.kuId,
         ]
           .filter(Boolean)
           .join('   ·   '),
@@ -189,7 +193,7 @@ export function paper(c: Config, title: string, transfer = '') {
   next()
   return {
     p,
-    inFooter,
+    paymentNote: overflow ? note : '',
     put,
     block,
     rule,
@@ -214,7 +218,8 @@ export async function renderDocument(d: Doc, cancel?: { date: string; reason: st
   const title = cancel
     ? 'Stornorechnung ST-' + d.number
     : (isOffer ? 'Angebot ' : 'Rechnung ') + (d.number || '· Entwurf')
-  const t = paper(c, title, !isOffer && !cancel ? c.payment : ''),
+  const withPayment = !isOffer && !cancel && c.showPayment !== false
+  const t = paper(c, title, withPayment ? bankLines(c) : '', withPayment ? c.payment.trim() : ''),
     { put, block, lines, space, rule } = t
   const meta = [
     ['Kundennummer', customerNumber(client.number)],
@@ -295,7 +300,7 @@ export async function renderDocument(d: Doc, cancel?: { date: string; reason: st
   if (d.small) block(noteSmall, 9, false, muted)
   if (!cancel) {
     block(d.closing)
-    if (!isOffer && !t.inFooter) block(c.payment, 10, false, muted)
+    if (t.paymentNote) block(t.paymentNote, 10, false, muted)
   }
   return t.finish()
 }

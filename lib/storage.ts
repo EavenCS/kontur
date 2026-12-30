@@ -4,6 +4,7 @@ import path from 'node:path'
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 import { today, type Data } from './model'
+import { readConfig } from './company'
 import { listBackups } from '../scripts/backup.mjs'
 const shared = globalThis as typeof globalThis & { prisma?: PrismaClient }
 export const db = (shared.prisma ??= new PrismaClient({
@@ -78,7 +79,7 @@ export async function state(tx: Tx, user: string): Promise<Data> {
   return JSON.parse(
     json({
       user,
-      config: { kuId: '', ...JSON.parse(settings.data) },
+      config: readConfig(settings.data),
       version: settings.version,
       demo: settings.demo,
       today: today(),

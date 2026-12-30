@@ -1,5 +1,6 @@
 import '@fontsource-variable/inter/index.css'
 import './globals.css'
+import './company.css'
 export const metadata = {
   title: 'Kontur · Buchhaltung',
   description: 'Persönliche Buchhaltung',

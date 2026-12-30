@@ -22,7 +22,10 @@ export async function financeSave(tx: Tx, user: string, x: Record<string, unknow
         taxNo: z
           .string()
           .trim()
-          .regex(/^(?:[0-9 /-]{8,18})?$/),
+          .refine(
+            (value) => /^(?:[0-9 /-]{8,18})?$/.test(value),
+            'Bitte prüfe die Betriebssteuernummer. Verwende 8 bis 18 Zeichen aus Ziffern, Leerzeichen, Schrägstrichen oder Bindestrichen.',
+          ),
         wid: z
           .string()
           .trim()

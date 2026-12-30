@@ -37,6 +37,7 @@ import { Finance } from '@/components/finance'
 import { Dashboard, Reports } from '@/components/dashboard'
 import { Documents, Records, Directory, CustomerDetail, RecordDialog } from '@/components/records'
 import { Editor, DocumentDetail } from '@/components/documents'
+import { Onboarding } from '@/components/onboarding'
 import { Settings } from '@/components/settings'
 import { type Data, customerNumber, today } from '@/lib/model'
 const pages = [
@@ -166,6 +167,10 @@ export default function App() {
     [mobile, showMenu] = useState(false),
     [modal, setModal] = useState<Modal | null>(null)
   const [demo, demoMode] = useState(false)
+  const onboarding =
+    !!state &&
+    'today' in state &&
+    (state.config.onboardingStep > 0 || route === 'einstellungen/einrichtung')
   const lock = useRef(false),
     timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   function open(m: Modal | null) {
@@ -199,7 +204,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', change)
   }, [])
   useEffect(() => {
-    if (!['uebersicht', 'auswertungen', 'finanzen'].includes(route.split('/')[0])) return
+    if (onboarding || !['uebersicht', 'auswertungen', 'finanzen'].includes(route.split('/')[0])) return
     function updateSummary() {
       if (lock.current || document.visibilityState === 'hidden') return
       refresh().catch((e) => setError(e.message))
@@ -211,8 +216,9 @@ export default function App() {
       window.removeEventListener('focus', updateSummary)
       document.removeEventListener('visibilitychange', updateSummary)
     }
-  }, [route])
+  }, [route, onboarding])
   useEffect(() => {
+    if (onboarding) return
     function handle(e: KeyboardEvent) {
       if (e.key === 'Escape') showMenu(false)
       if (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !modal) {
@@ -222,7 +228,7 @@ export default function App() {
     }
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
-  }, [modal])
+  }, [modal, onboarding])
   async function run(body: unknown, success: string, file?: File, path = 'save') {
     if (lock.current) return null
     lock.current = true
@@ -339,8 +345,7 @@ export default function App() {
                 </Field>
                 {business ? (
                   <p className="muted">
-                    Die Kleinunternehmerregelung nach § 19 UStG ist voreingestellt. Du startest mit einem
-                    leeren Datenbestand.
+                    Danach richtest du dein Unternehmen, die Besteuerung und die Bankverbindung ein.
                   </p>
                 ) : (
                   <label className="checkbox">
@@ -372,8 +377,15 @@ export default function App() {
   }
   const data = state,
     active = route.split('/')[0]
+  const context = { data, busy, error, setError, open, run, period, setPeriod, refresh }
+  if (onboarding)
+    return (
+      <Context.Provider value={context}>
+        <Onboarding brand={<Brand />} />
+      </Context.Provider>
+    )
   return (
-    <Context.Provider value={{ data, busy, error, setError, open, run, period, setPeriod, refresh }}>
+    <Context.Provider value={context}>
       <div className="mobilebar">
         <Brand />
         <Button size="icon" variant="ghost" aria-label="Menü öffnen" onClick={() => showMenu(true)}>

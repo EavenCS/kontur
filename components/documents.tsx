@@ -1,5 +1,6 @@
 'use client'
 import { useState, type FormEvent } from 'react'
+import { paymentText } from '@/lib/company'
 import {
   Plus,
   Trash2,
@@ -51,6 +52,7 @@ export function Editor({ invoice, id, client }: { invoice: boolean; id: string; 
   const { data, run, busy, open, setError } = useApp()
   const c = data.config,
     kind = invoice ? 'invoice' : 'offer'
+  const transfer = invoice ? paymentText(c) : ''
   const doc = data.docs.find((d) => d.id === id && d.kind === kind)
   const [customerId, setCustomer] = useState(doc?.customerId || client || '')
   const [date, setDate] = useState(doc?.date || data.today)
@@ -374,14 +376,14 @@ export function Editor({ invoice, id, client }: { invoice: boolean; id: string; 
             <p>{closing}</p>
             <footer>
               <div>
-                {[c.company, c.address, c.email, c.phone, c.taxNo, c.vatId, c.kuId]
+                {[c.company, c.address, c.email, c.phone, c.taxNo, c.vatId, c.small && c.kuId]
                   .filter(Boolean)
                   .join(' · ')}
               </div>
-              {invoice && c.payment && (
+              {transfer && (
                 <div className="transfer">
                   <b style={{ color: c.color }}>Überweisung</b>
-                  {c.payment}
+                  {transfer}
                 </div>
               )}
             </footer>

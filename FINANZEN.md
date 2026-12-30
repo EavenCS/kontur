@@ -23,4 +23,8 @@ Für eine vollständig betrieblich genutzte Leistung erfasst du im Kleinunterneh
 
 ## Überweisungsdaten
 
-Unter **Einstellungen → Unternehmen** kannst du deine Bankverbindung ändern. Verwende je eine Zeile für Kontoinhaber, Bank, IBAN und BIC. Kurze Angaben stehen in der Vorschau und auf jeder PDF-Seite neuer Rechnungen. Bei mehr als zwölf gesetzten Zeilen druckt Kontur den gesamten Text unter dem Abschluss. Angebote, Stornorechnungen und Auswertungen enthalten keine Zahlungsaufforderung. Festgeschriebene und importierte Originale bleiben unverändert.
+1. Öffne **Einstellungen → Unternehmen → Bankverbindung**. Trage Kontoinhaber, Bank, IBAN und BIC einzeln ein. Nicht benötigte Felder kannst du leer lassen.
+2. Ergänze bei Bedarf einen Zahlungshinweis und aktiviere **Bankdaten und Hinweis in der Rechnungsfußzeile anzeigen**. Die Vorschau zeigt sofort die ausgefüllten Felder. Vergleiche die Daten mit deinen Bankunterlagen. Die Formatprüfung bestätigt weder die Kontonummer noch den Inhaber.
+3. Klicke **Einstellungen speichern**. Die Überweisungsdaten stehen auf jeder Seite neuer Rechnungen. Lange Hinweise erscheinen nach dem Abschlusstext. Zum Ausblenden genügt es, das Häkchen zu entfernen und zu speichern.
+
+Beim Umstieg aus einer älteren Version ordnet Kontur eindeutig beschriftete Zeilen den einzelnen Feldern zu. Übriger Text bleibt im Zahlungshinweis. Prüfe vor dem Speichern die Zuordnung und mögliche doppelte Angaben. Angebote, Stornorechnungen und Auswertungen enthalten keine Zahlungsaufforderung. Festgeschriebene und importierte Originale bleiben unverändert.

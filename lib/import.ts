@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { check, db, digest, now, saveFile, Problem, json, email, audit, type Tx } from './storage'
-import { today, money, dateDE, type Customer, type Config } from './model'
+import { readConfig } from './company'
+import { today, money, dateDE, type Customer } from './model'
 import { normal, type Options, type Preview, type ReviewRow } from './import-fields'
 import { collect, optionsSchema, uploadLimit, type Asset, type RecordRow } from './import-files'
 import { createBackup } from '../scripts/backup.mjs'
@@ -117,7 +118,7 @@ async function plan(
 ): Promise<Preview> {
   const { records, assets, tables, hashes, rows } = input
   const settings = await tx.settings.findUniqueOrThrow({ where: { id: 1 } })
-  const config: Config = JSON.parse(settings.data)
+  const config = readConfig(settings.data)
   const customers = await tx.customer.findMany({ orderBy: { number: 'asc' } })
   const links = await tx.audit.findMany({
     where: { action: contactAction },

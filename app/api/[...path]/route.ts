@@ -215,6 +215,7 @@ async function handle(req: NextRequest) {
                   ? demoConfig
                   : {
                       ...defaults,
+                      onboardingStep: 1,
                       company: z
                         .string()
                         .trim()

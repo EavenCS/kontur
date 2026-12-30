@@ -1,7 +1,9 @@
 'use client'
+import { BankFields, CompanyFields, TaxFields, TaxMode } from './company'
+import { bankError, missingCompanyFields } from '@/lib/company'
 import { PaperImport } from './paper-import'
 import { useState, type FormEvent } from 'react'
-import { Plus, Download, RotateCcw } from 'lucide-react'
+import { Plus, Download, RotateCcw, ListChecks } from 'lucide-react'
 import {
   Page,
   Field,
@@ -20,6 +22,7 @@ import { numberFor, type Config } from '@/lib/model'
 export function Settings({ tab }: { tab: string }) {
   const { data, run, busy, open, setError } = useApp()
   const [c, set] = useState({ ...data.config })
+  const missing = missingCompanyFields(c)
   const [logo, setLogo] = useState<File>(),
     [remove, setRemove] = useState(false)
   const tabs = [
@@ -53,6 +56,8 @@ export function Settings({ tab }: { tab: string }) {
   }
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    const issue = bankError(c)
+    if (issue) return setError(issue)
     const res = await run(
       { ...c, action: 'config', removeLogo: remove, version: data.version },
       'Einstellungen gespeichert',
@@ -69,7 +74,19 @@ export function Settings({ tab }: { tab: string }) {
     await run(v, 'Passwort geändert. Bitte erneut anmelden.', undefined, 'password')
   }
   return (
-    <Page title="Einstellungen">
+    <Page
+      title="Einstellungen"
+      actions={
+        !tab && (
+          <Button asChild variant="outline">
+            <a href="#einstellungen/einrichtung">
+              <ListChecks />
+              Einrichtung öffnen
+            </a>
+          </Button>
+        )
+      }
+    >
       <nav className="settings-nav">
         {tabs.map(([k, label]) => (
           <a key={k} className={k === tab ? 'active' : ''} href={'#einstellungen/' + k}>
@@ -161,27 +178,28 @@ export function Settings({ tab }: { tab: string }) {
         <form className="settings stack" onSubmit={save}>
           {!tab ? (
             <>
+              {missing.length > 0 && (
+                <p className="setup-missing">
+                  Vor der ersten Rechnung noch ergänzen · {missing.join(', ')}
+                </p>
+              )}
               <section className="panel padded gridform">
                 <h2 className="wide">Unternehmensdaten</h2>
-                {input('company', 'Firma oder Name *', 'text', true)}
-                {input('email', 'E-Mail', 'email')}
-                {input('address', 'Anschrift', 'area')}
-                {input('phone', 'Telefon')}
-                {input('taxNo', 'Steuernummer')}
-                {input('vatId', 'USt-IdNr.')}
-                {c.small && input('kuId', 'KU-IdNr. (falls vorhanden)')}
-                {c.small && (
-                  <p className="wide muted">
-                    Kleinunternehmer nach § 19 UStG · Für Rechnungen genügt eine der drei Nummern. Gib
-                    deinen vollständigen Namen und deine Anschrift an.
+                <CompanyFields c={c} set={set} />
+              </section>
+              <section className="panel padded gridform">
+                <h2 className="wide">Besteuerung</h2>
+                <TaxFields c={c} set={set} />
+                {c.small !== data.config.small && (
+                  <p className="wide setup-missing">
+                    Der Wechsel gilt für neue Dokumente. Prüfe bei offenen Entwürfen die Steuer und die
+                    Beträge vor dem Festschreiben.
                   </p>
                 )}
-                {input('payment', 'Überweisungsdaten für die Rechnungsfußzeile (optional)', 'area')}
-                <p className="wide muted">
-                  Trage Kontoinhaber, Bank, IBAN und BIC jeweils in eine eigene Zeile ein. Die Angaben
-                  erscheinen auf jeder Seite neuer Rechnungen. Texte mit mehr als zwölf gesetzten Zeilen
-                  erscheinen unter dem Abschlusstext.
-                </p>
+              </section>
+              <section className="panel padded gridform">
+                <h2 className="wide">Bankverbindung</h2>
+                <BankFields c={c} set={set} />
               </section>
               <section className="panel padded gridform">
                 <h2 className="wide">Erscheinungsbild</h2>
@@ -213,14 +231,7 @@ export function Settings({ tab }: { tab: string }) {
               <section className="panel padded gridform">
                 <h2 className="wide">Steuern und Fristen</h2>
                 {!c.small && input('rates', 'Steuersätze in % (z. B. 19, 7, 0)', 'text', true)}
-                <label className="checkbox">
-                  <input
-                    checked={c.small}
-                    onChange={(e) => set({ ...c, small: e.target.checked })}
-                    type="checkbox"
-                  />
-                  Kleinunternehmerregelung (§ 19 UStG)
-                </label>
+                <TaxMode c={c} set={set} />
                 {c.small && (
                   <p className="wide muted">
                     Neue Angebote und Rechnungen enthalten den Befreiungshinweis. Ausgaben zählen mit dem
@@ -250,7 +261,9 @@ export function Settings({ tab }: { tab: string }) {
               </section>
             </>
           )}
-          <Submit>Einstellungen speichern</Submit>
+          <div className="settings-save">
+            <Submit>Einstellungen speichern</Submit>
+          </div>
         </form>
       )}
     </Page>

@@ -12,11 +12,19 @@ Doppelklicke im Finder auf **Kontur.app**. Die App öffnet ein eigenes Mac-Fenst
 
 Starte Kontur wie in der [Installation](README.md#installation) beschrieben. Auf dem Mac öffnet alternativ **Kontur starten.command** die lokale Browseransicht auf Port 3218. Sie nutzt denselben Datenbestand wie die Mac-App in diesem Projektordner. Verwende jeweils eine Startvariante. Docker hat ein eigenes Volume.
 
+## Ersteinrichtung
+
+Nach dem Anlegen eines neuen Betriebs führt dich Kontur durch drei Schritte. Bestehende Konten öffnen den Assistenten bei Bedarf über **Einstellungen → Unternehmen → Einrichtung öffnen**. Mit **Weiter** speicherst du einen Schritt. Nach einem Neustart geht es beim nächsten offenen Schritt weiter. Mit **Später einrichten** gelangst du vorzeitig in die App.
+
+1. Prüfe Firma oder Name und ergänze die Anschrift. E-Mail und Telefon sind freiwillig.
+2. Wähle **Kleinunternehmerregelung** oder **Regelbesteuerung**. Ergänze deine steuerliche Kennung und prüfe die nächste freie Rechnungsnummer. Du kannst fehlende Kennungen später eintragen.
+3. Ergänze auf Wunsch deine [Bankverbindung](FINANZEN.md#überweisungsdaten). Kontrolliere die Vorschau und wähle **Einrichtung abschließen**.
+
 ## Vor der ersten Rechnung
 
 - [ ] Lege in Kontur deinen eigenen Zugang an. Speichere ihn im Passwortmanager.
 - [ ] Hinterlege unter **Einstellungen → Unternehmen** deinen vollständigen Namen, ggf. den Geschäftsauftritt, die Anschrift und die passende steuerliche Kennung. Nimm eine Steuernummer, USt-IdNr. oder KU-IdNr. aus deinen eigenen Unterlagen. Deine persönliche Steuer-Identifikationsnummer ist ein anderes Feld und wird hier nicht abgefragt.
-- [ ] Prüfe unter **Einstellungen → Dokumente**, dass die Kleinunternehmerregelung eingeschaltet ist. Kontur setzt sie für neue Betriebe standardmäßig. Neue Dokumente zeigen einen Gesamtbetrag und den Befreiungshinweis. Eine Änderung der Einstellung wirkt sich nicht auf bereits festgeschriebene Rechnungen aus.
+- [ ] Wähle unter **Einstellungen → Unternehmen → Besteuerung** den passenden Modus. Die Kleinunternehmerregelung ist voreingestellt. Du kannst die Auswahl auch unter **Dokumente** ändern. Speichere den Wechsel und prüfe offene Entwürfe. Bereits festgeschriebene Rechnungen bleiben unverändert.
 - [ ] Wähle einen Stichtag für den Wechsel, etwa den nächsten Monatsanfang. Prüfe die letzte im bisherigen Programm vergebene Rechnungsnummer. Stelle in Kontur die nächste freie Nummer und ein passendes Präfix ein. Wenn du bereits RE-2027-0016 vergeben hast und die Reihe fortführen möchtest, wähle als nächste Zahl 17. Kontrolliere die Vorschau.
 - [ ] Sichere aus dem bisherigen Programm die bisherigen Dokumente, Belege und Auswertungen im Originalformat. Notiere offene Rechnungen, Teilzahlungen und ausstehende Gutschriften. Bewahre die alte Ablage auf. Das Projekt hat keine direkte Verbindung zu Papierkram.
 - [ ] Übernimm deine Kunden, Rechnungen und Belege mit dem [Papierkram-Import](IMPORT.md) oder [mithilfe von Codex](IMPORT-MIT-CODEX.md). Ergänze deine häufigsten Leistungen und prüfe den Nummernkreis erneut. Erstelle einen Entwurf für einen typischen Auftrag, kontrolliere Anschrift, Positionen, Absender, Frist, Kennung, PDF und Zahlungsinformationen. Schreibe erst fest, wenn der Auftrag tatsächlich abgerechnet werden soll.

@@ -33,6 +33,7 @@ import {
 import { financeSave } from './finance-save'
 import { assignment } from './finance'
 import { renderDocument } from './pdf'
+import { readConfig, compactCode, bankError } from './company'
 const item = z.object({
   name: required,
   description: text,
@@ -73,6 +74,12 @@ const configFields = z.object({
   taxNo: short,
   kuId: short.max(40).default(''),
   vatId: short,
+  accountHolder: short.regex(/^[^\r\n]*$/),
+  bank: short.regex(/^[^\r\n]*$/),
+  iban: short.transform(compactCode),
+  bic: short.transform(compactCode),
+  showPayment: z.boolean(),
+  onboardingStep: z.int().min(0).max(3),
   payment: text,
   color: z.string().regex(/^#[0-9a-f]{6}$/i),
   layout: z.enum(['Klassisch', 'Minimal']),
@@ -124,7 +131,7 @@ export async function upload(file: File, logo = false) {
 export async function apply(tx: Tx, user: string, raw: unknown, file?: File): Promise<string> {
   const x = z.record(z.string(), z.unknown()).parse(raw)
   const settings = await tx.settings.findUniqueOrThrow({ where: { id: 1 } })
-  const config: Config = JSON.parse(settings.data)
+  const config = readConfig(settings.data)
   const log = (action: string, ref: string, body: unknown = '') => audit(tx, user, action, ref, body)
   const key = x.id ? id.parse(x.id) : undefined
   const where = () => ({ id: id.parse(x.id), version: version.parse(x.version) })
@@ -161,7 +168,13 @@ export async function apply(tx: Tx, user: string, raw: unknown, file?: File): Pr
       return financeSave(tx, user, x)
     case 'config': {
       check(settings.version === x.version, 'Einstellungen wurden geändert. Bitte neu laden.')
-      const data = configFields.parse(x)
+      check(
+        'showPayment' in x || !('showPayment' in JSON.parse(settings.data)),
+        'Bitte Kontur neu laden und die Bankverbindung erneut prüfen.',
+      )
+      const data = configFields.parse('showPayment' in x ? x : readConfig(json(x)))
+      const problem = bankError(data)
+      check(!problem, problem)
       check(data.invoicePrefix !== data.offerPrefix, 'Bitte unterschiedliche Nummernkreise wählen.')
       check(
         rates({ ...data, logo: '' }).length === data.rates.split(/[,;]+/).length,

@@ -24,8 +24,8 @@ kontur_plist CFBundleIdentifier de.kontur.betrieb
 kontur_plist CFBundleExecutable Kontur
 kontur_plist CFBundleName Kontur
 kontur_plist CFBundleDisplayName Kontur
-kontur_plist CFBundleVersion 130
-kontur_plist CFBundleShortVersionString 1.3
+kontur_plist CFBundleVersion 140
+kontur_plist CFBundleShortVersionString 1.4
 kontur_plist CFBundlePackageType APPL
 kontur_plist CFBundleIconFile AppIcon
 kontur_plist NSPrincipalClass NSApplication
